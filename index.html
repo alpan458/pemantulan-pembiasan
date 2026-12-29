@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelombang: Hukum Snellius - Alpan Ibrahim, S.Si.</title>
+    <!-- Memuat Tailwind CSS untuk styling modern dan responsif -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Font Google: Fredoka untuk judul ceria & Plus Jakarta Sans untuk keterbacaan -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Fredoka', 'sans-serif'],
+                        'sans': ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        },
+                        neonpurple: '#8b5cf6',
+                        sunny: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi CSS untuk animasi halus, efek gelombang, dan tampilan interaktif */
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 50%, #fdf4ff 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 10px 30px -5px rgba(14, 165, 233, 0.12), 0 4px 10px -2px rgba(139, 92, 246, 0.08);
+        }
+
+        .hero-gradient {
+            background: linear-gradient(120deg, #0284c7 0%, #4f46e5 55%, #9333ea 100%);
+        }
+
+        .tab-active {
+            background: linear-gradient(135deg, #0ea5e9, #6366f1);
+            color: white !important;
+            box-shadow: 0 6px 15px -3px rgba(14, 165, 233, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(to right, #0ea5e9, #8b5cf6);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #f59e0b;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        canvas {
+            touch-action: none;
+        }
+
+        .btn-bounce {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+
+        /* Animasi konfeti sederhana */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 9999;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- ================= HEADER / HERO SECTION ================= -->
+    <header class="hero-gradient text-white relative overflow-hidden shadow-xl">
+        <!-- Dekorasi gelombang latar belakang -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none">
+            <svg viewBox="0 0 1440 320" class="w-full h-full object-cover" preserveAspectRatio="none">
+                <path fill="#ffffff" d="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,149.3C672,149,768,203,864,224C960,245,1056,235,1152,208C1248,181,1344,139,1392,117.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            </svg>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 py-6 sm:py-8 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold mb-3 border border-white/25">
+                        <span>🔬 IPA / Fisika SMP</span>
+                        <span>•</span>
+                        <span>Media Ajar Interaktif</span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight drop-shadow-sm">
+                        Gelombang: Hukum Snellius
+                    </h1>
+                    <p class="mt-2 text-sky-100 text-sm sm:text-base max-w-2xl font-medium">
+                        Yuk, bongkar rahasia kenapa pensil di gelas terlihat patah dan bagaimana laser bisa memantul sempurna! Belajar asyik, interaktif, dan anti ngantuk.
+                    </p>
+                </div>
+
+                <!-- Identitas Pembuat & Tombol Unduh -->
+                <div class="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-3">
+                    <div class="bg-slate-900/30 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-2.5 text-left md:text-right">
+                        <div class="text-[11px] uppercase tracking-wider text-sky-200 font-bold">Dibuat oleh</div>
+                        <div class="font-display font-semibold text-base text-white">Alpan Ibrahim, S.Si.</div>
+                        <div class="text-xs text-amber-300 font-semibold">🏫 MTsN 1 Kota Malang</div>
+                    </div>
+                    <button id="btnDownload" onclick="downloadOfflineHTML()" class="btn-bounce inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm px-4 py-2.5 rounded-xl shadow-lg cursor-pointer">
+                        <span>📥</span>
+                        <span>Unduh / Simpan (Offline)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= NAVIGASI TAB UTAMA ================= -->
+    <nav class="sticky top-0 z-40 bg-white/85 backdrop-blur-lg border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-3 py-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="switchTab('materi')" id="tab-materi" class="tab-btn tab-active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+                    <span>📚</span> <span>Materi Detail</span>
+                </button>
+                <button onclick="switchTab('simulasi')" id="tab-simulasi" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+                    <span>🧪</span> <span>Lab Virtual</span>
+                </button>
+                <button onclick="switchTab('game')" id="tab-game" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+                    <span>🎮</span> <span>Game Laser</span>
+                </button>
+                <button onclick="switchTab('kuis')" id="tab-kuis" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer">
+                    <span>📝</span> <span>Kuis (20 Soal)</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================= KONTEN UTAMA ================= -->
+    <main class="max-w-6xl mx-auto w-full px-4 py-6 sm:py-8 flex-grow">
+
+        <!-- ==================== TAB 1: MATERI DETAIL ==================== -->
+        <section id="section-materi" class="tab-content fade-in space-y-6">
+            <!-- Sapaan Pembuka -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center gap-6">
+                <div class="text-6xl sm:text-7xl animate-float">🌊✨</div>
+                <div class="space-y-2 text-center md:text-left">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-ocean-900">Hai, Sobat Sains! Siap Menjelajahi Cahaya?</h2>
+                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+                        Pernah nggak sih kamu lagi asyik minum es teh, terus ngelihat <strong>sedotan di dalam gelas kayak patah</strong>? Atau saat bercermin di pagi hari, bayanganmu tampak rapi dan sama persis jaraknya? Tenang, itu bukan sulap! Itu semua adalah aksi keren dari <strong>sifat gelombang cahaya</strong> yang diatur oleh sebuah aturan legendaris bernama <strong>Hukum Snellius</strong>.
+                    </p>
+                    <p class="text-xs sm:text-sm text-indigo-600 font-semibold">
+                        💡 Tips offline: Kamu juga bisa tekan <kbd class="px-2 py-0.5 bg-indigo-100 rounded border border-indigo-200">Ctrl + S</kbd> untuk menyimpan halaman ini di laptop/komputermu.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Pengantar Gelombang & Cahaya -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl font-bold">1</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Kenalan Dulu: Apa Itu Gelombang Cahaya?</h3>
+                </div>
+                <p class="text-slate-600 leading-relaxed">
+                    Cahaya itu istimewa banget! Dia termasuk <strong>gelombang elektromagnetik</strong>, artinya cahaya <em>nggak butuh medium</em> (perantara) untuk merambat. Buktinya? Cahaya Matahari bisa sampai ke Bumi melewati ruang hampa luar angkasa! Di ruang hampa, cahaya ngebut banget dengan kecepatan sekitar <strong>300.000 km/detik</strong> (atau 3 × 10⁸ m/s).
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+                        <div class="text-2xl mb-1">📏</div>
+                        <h4 class="font-bold text-sky-900">Merambat Lurus</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Di satu medium yang seragam (misal udara saja), cahaya selalu berjalan lurus.</p>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+                        <div class="text-2xl mb-1">🪞</div>
+                        <h4 class="font-bold text-indigo-900">Dapat Dipantulkan</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Saat menabrak permukaan mengilap seperti cermin, cahaya memantul balik.</p>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+                        <div class="text-2xl mb-1">🥤</div>
+                        <h4 class="font-bold text-purple-900">Dapat Dibiaskan</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Saat pindah medium (udara → air), kecepatannya berubah sehingga arahnya berbelok.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hukum Pemantulan (Snellius) -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl font-bold">2</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Hukum Pemantulan (Refleksi) - Snellius</h3>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                    <div class="space-y-4">
+                        <p class="text-slate-600 leading-relaxed">
+                            Bayangkan kamu melempar bola bekel ke lantai. Sudut kamu melempar pasti sama dengan sudut bola itu memantul! Begitu juga cahaya menurut <strong>Hukum Pemantulan</strong>:
+                        </p>
+                        <ul class="space-y-2.5 text-sm sm:text-base text-slate-700">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-indigo-500 font-bold">✔</span>
+                                <span><strong>Sinar datang, garis normal, dan sinar pantul</strong> semuanya terletak pada satu bidang datar.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-indigo-500 font-bold">✔</span>
+                                <span><strong>Sudut datang (θ<sub>i</sub>) sama dengan sudut pantul (θ<sub>r</sub>).</strong></span>
+                            </li>
+                        </ul>
+                        <div class="bg-gradient-to-r from-indigo-600 to-sky-500 text-white rounded-2xl p-4 text-center shadow-md">
+                            <div class="text-xs uppercase tracking-wider font-semibold text-indigo-100">Rumus Emas Pemantulan</div>
+                            <div class="font-display text-3xl font-bold mt-1">θ<sub>i</sub> = θ<sub>r</sub></div>
+                            <div class="text-xs mt-1 text-sky-100">Ingat! Sudut selalu diukur dari <strong>Garis Normal</strong> (garis tegak lurus cermin).</div>
+                        </div>
+                        <p class="text-xs sm:text-sm bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3">
+                            <strong>Contoh Nyata:</strong> Cermin datar di kamar mandi, kaca spion motor/mobil (cermin cembung), dan bayangan gunung yang terpantul di permukaan danau yang tenang.
+                        </p>
+                    </div>
+
+                    <!-- Ilustrasi SVG Pemantulan -->
+                    <div class="bg-slate-900 rounded-2xl p-4 shadow-inner flex flex-col items-center">
+                        <svg viewBox="0 0 360 220" class="w-full max-w-sm h-auto">
+                            <defs>
+                                <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L7,3 z" fill="#fbbf24" />
+                                </marker>
+                                <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L7,3 z" fill="#38bdf8" />
+                                </marker>
+                            </defs>
+                            <!-- Permukaan Cermin -->
+                            <rect x="20" y="180" width="320" height="12" rx="4" fill="#64748b"/>
+                            <line x1="20" y1="180" x2="340" y2="180" stroke="#e2e8f0" stroke-width="3"/>
+                            <text x="180" y="210" fill="#94a3b8" font-size="12" text-anchor="middle" font-family="sans-serif">Permukaan Cermin Datar</text>
+
+                            <!-- Garis Normal -->
+                            <line x1="180" y1="20" x2="180" y2="180" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,6"/>
+                            <text x="180" y="14" fill="#e2e8f0" font-size="11" text-anchor="middle" font-weight="bold">Garis Normal (90°)</text>
+
+                            <!-- Busur sudut -->
+                            <path d="M 145 145 A 45 45 0 0 1 180 135" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                            <path d="M 180 135 A 45 45 0 0 1 215 145" fill="none" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="155" y="128" fill="#fbbf24" font-size="13" font-weight="bold">θi</text>
+                            <text x="195" y="128" fill="#38bdf8" font-size="13" font-weight="bold">θr</text>
+
+                            <!-- Sinar Datang -->
+                            <line x1="50" y1="50" x2="176" y2="176" stroke="#fbbf24" stroke-width="4" marker-end="url(#arrowGold)"/>
+                            <text x="72" y="45" fill="#fbbf24" font-size="12" font-weight="bold">Sinar Datang</text>
+
+                            <!-- Sinar Pantul -->
+                            <line x1="180" y1="180" x2="306" y2="54" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrowCyan)"/>
+                            <text x="275" y="45" fill="#38bdf8" font-size="12" font-weight="bold">Sinar Pantul</text>
+                        </svg>
+                        <span class="text-[11px] text-slate-400 mt-1">Gambar: Skema Hukum Pemantulan Cahaya</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hukum Pembiasan (Snellius) -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl font-bold">3</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Hukum Pembiasan (Refraksi) - Snellius</h3>
+                </div>
+
+                <p class="text-slate-600 leading-relaxed">
+                    Bayangkan kamu lagi lari kencang di lapangan rumput kering (<strong>medium renggang</strong>), lalu tiba-tiba masuk ke kolam lumpur yang dalam (<strong>medium rapat</strong>). Kecepatan larimu pasti langsung melambat, kan? Nah, cahaya juga begitu! Saat berpindah dari satu medium ke medium lain yang berbeda kerapatan optiknya, kecepatan cahaya berubah sehingga arahnya <strong>berbelok (dibiaskan)</strong>.
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                    <!-- Ilustrasi SVG Pembiasan -->
+                    <div class="bg-slate-900 rounded-2xl p-4 shadow-inner flex flex-col items-center order-2 lg:order-1">
+                        <svg viewBox="0 0 360 240" class="w-full max-w-sm h-auto">
+                            <defs>
+                                <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L7,3 z" fill="#fb923c" />
+                                </marker>
+                                <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                                    <path d="M0,0 L0,6 L7,3 z" fill="#4ade80" />
+                                </marker>
+                            </defs>
+                            <!-- Medium 1: Udara -->
+                            <rect x="0" y="0" width="360" height="120" fill="#0f172a"/>
+                            <text x="16" y="24" fill="#93c5fd" font-size="12" font-weight="bold">Medium 1: Udara (n₁ = 1,00 - Renggang)</text>
+
+                            <!-- Medium 2: Air -->
+                            <rect x="0" y="120" width="360" height="120" fill="#0c4a6e" opacity="0.85"/>
+                            <line x1="0" y1="120" x2="360" y2="120" stroke="#38bdf8" stroke-width="2"/>
+                            <text x="16" y="226" fill="#7dd3fc" font-size="12" font-weight="bold">Medium 2: Air (n₂ = 1,33 - Rapat)</text>
+
+                            <!-- Garis Normal -->
+                            <line x1="180" y1="15" x2="180" y2="210" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5,5"/>
+
+                            <!-- Sinar Datang -->
+                            <line x1="65" y1="25" x2="176" y2="117" stroke="#fb923c" stroke-width="4" marker-end="url(#arrowOrange)"/>
+                            <!-- Sinar Bias (mendekati garis normal) -->
+                            <line x1="180" y1="120" x2="232" y2="212" stroke="#4ade80" stroke-width="4" marker-end="url(#arrowGreen)"/>
+
+                            <!-- Sudut -->
+                            <text x="145" y="95" fill="#fb923c" font-size="13" font-weight="bold">θ₁</text>
+                            <text x="190" y="160" fill="#4ade80" font-size="13" font-weight="bold">θ₂</text>
+                            <text x="238" y="185" fill="#4ade80" font-size="11">Mendekati Normal</text>
+                        </svg>
+                        <span class="text-[11px] text-slate-400 mt-1">Gambar: Cahaya dari Udara (renggang) ke Air (rapat)</span>
+                    </div>
+
+                    <div class="space-y-4 order-1 lg:order-2">
+                        <div class="bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white rounded-2xl p-4 text-center shadow-md">
+                            <div class="text-xs uppercase tracking-wider font-semibold text-purple-100">Persamaan Hukum Snellius</div>
+                            <div class="font-display text-2xl sm:text-3xl font-bold mt-1">n₁ · sin θ₁ = n₂ · sin θ₂</div>
+                            <div class="text-xs mt-1 text-purple-100">n = indeks bias medium • θ = sudut terhadap garis normal</div>
+                        </div>
+
+                        <!-- Trik Hafalan Seru -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                                <div class="font-bold text-emerald-800 text-sm">🎯 Trik: Re → Ra → De</div>
+                                <p class="text-xs text-slate-600 mt-1">Dari <strong>Re</strong>nggang ke <strong>Ra</strong>pat, sinar dibiaskan men<strong>De</strong>kati garis normal (θ₂ &lt; θ₁).</p>
+                            </div>
+                            <div class="bg-orange-50 border border-orange-200 rounded-2xl p-3.5">
+                                <div class="font-bold text-orange-800 text-sm">🎯 Trik: Ra → Re → Jau</div>
+                                <p class="text-xs text-slate-600 mt-1">Dari <strong>Ra</strong>pat ke <strong>Re</strong>nggang, sinar dibiaskan men<strong>Jau</strong>hi garis normal (θ₂ &gt; θ₁).</p>
+                            </div>
+                        </div>
+
+                        <!-- Pemantulan Sempurna -->
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+                            <h4 class="font-bold text-rose-800 text-sm sm:text-base flex items-center gap-1.5">
+                                <span>🔥</span> Fenomena Keren: Pemantulan Sempurna (Sudut Kritis)
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-700 mt-1">
+                                Saat cahaya merambat dari medium <strong>rapat ke renggang</strong> dengan sudut datang melebihi <strong>sudut kritis (θ<sub>c</sub>)</strong>, cahaya tidak lagi dibiaskan keluar, melainkan <strong>dipantulkan seluruhnya</strong> ke dalam medium asal! Inilah prinsip kerja <strong>kabel serat optik (internet super cepat)</strong> dan kilauan mewah <strong>berlian</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contoh Fenomena Sehari-hari -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-sm">
+                        <div class="text-3xl mb-1">✏️🥤</div>
+                        <div class="font-bold text-sm text-slate-800">Pensil Patah</div>
+                        <p class="text-xs text-slate-500 mt-1">Terlihat bengkok saat dicelupkan ke gelas berisi air.</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-sm">
+                        <div class="text-3xl mb-1">🏊‍♂️</div>
+                        <div class="font-bold text-sm text-slate-800">Kolam Dangkal</div>
+                        <p class="text-xs text-slate-500 mt-1">Dasar kolam renang tampak lebih dangkal dari aslinya.</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-sm">
+                        <div class="text-3xl mb-1">🌈</div>
+                        <div class="font-bold text-sm text-slate-800">Pelangi</div>
+                        <p class="text-xs text-slate-500 mt-1">Dispersi & pembiasan cahaya matahari di tetesan air hujan.</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 text-center shadow-sm">
+                        <div class="text-3xl mb-1">🛣️☀️</div>
+                        <div class="font-bold text-sm text-slate-800">Fatamorgana</div>
+                        <p class="text-xs text-slate-500 mt-1">Aspal panas terlihat seperti ada genangan air di kejauhan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jembatan Konsep (Info Ekstra) -->
+            <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
+                <div class="flex items-center gap-2 text-amber-300 font-bold text-sm uppercase tracking-wider">
+                    <span>🚀</span> Jembatan Konsep (Info Ekstra buat Kamu yang Penasaran!)
+                </div>
+                <h3 class="font-display text-xl sm:text-2xl font-bold">Kenapa Indeks Bias (n) Tiap Benda Beda-Beda?</h3>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    Indeks bias mutlak suatu medium dihitung dari perbandingan kecepatan cahaya di ruang hampa (<strong>c</strong>) dengan kecepatan cahaya di dalam medium tersebut (<strong>v</strong>):
+                </p>
+                <div class="flex flex-col sm:flex-row items-center gap-4 bg-white/10 border border-white/15 rounded-2xl p-4">
+                    <div class="font-display text-3xl font-bold text-amber-300 whitespace-nowrap px-4">n = c / v</div>
+                    <div class="text-xs sm:text-sm text-slate-200">
+                        Artinya, makin besar nilai <strong>n</strong>, makin <strong>lambat</strong> cahaya bergerak di dalamnya! Contohnya di dalam <strong>berlian (n = 2,42)</strong>, kecepatan cahaya turun drastis jadi kurang dari setengah kecepatan aslinya di udara. Makanya berlian bisa memantulkan cahaya berkilau-kilau!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: SIMULASI (VIRTUAL LAB) ==================== -->
+        <section id="section-simulasi" class="tab-content hidden fade-in space-y-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-7">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-ocean-900">🧪 Laboratorium Virtual Snellius</h2>
+                        <p class="text-sm text-slate-600">Atur medium & geser sudut datang untuk melihat aksi pemantulan, pembiasan, dan pemantulan sempurna secara langsung!</p>
+                    </div>
+                    <div id="tirBadge" class="hidden inline-flex items-center gap-2 bg-rose-500 text-white px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-lg animate-pulse">
+                        <span>🔥</span> <span>PEMANTULAN SEMPURNA!</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Canvas Simulasi -->
+                    <div class="lg:col-span-8 flex flex-col gap-3">
+                        <div class="relative rounded-2xl overflow-hidden border-2 border-slate-300 shadow-inner bg-slate-900" style="aspect-ratio: 16/10;">
+                            <canvas id="snellCanvas" class="w-full h-full block"></canvas>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-100 rounded-xl px-4 py-2">
+                            <span>🟡 <strong class="text-amber-600">Sinar Datang</strong></span>
+                            <span>🔵 <strong class="text-sky-600">Sinar Pantul</strong></span>
+                            <span>🟢 <strong class="text-emerald-600">Sinar Bias</strong></span>
+                            <span>⚪ <strong>Garis Normal (90°)</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Panel Kontrol & Pembacaan Data -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <!-- Kontrol Slider Sudut -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label for="angleSlider" class="font-bold text-sm text-slate-700">Sudut Datang (θ₁)</label>
+                                <span id="angleVal" class="font-display font-bold text-lg text-amber-600 bg-amber-50 px-2.5 py-0.5 rounded-lg">40°</span>
+                            </div>
+                            <input type="range" id="angleSlider" min="0" max="89" value="40" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-400 font-semibold">
+                                <span>0° (Tegak lurus)</span>
+                                <span>89° (Sejajar)</span>
+                            </div>
+                        </div>
+
+                        <!-- Pilihan Medium 1 -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+                            <label class="font-bold text-sm text-slate-700 block">Medium 1 (Asal Cahaya)</label>
+                            <select id="med1Select" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <option value="1.00" selected>Udara (n = 1,00)</option>
+                                <option value="1.33">Air (n = 1,33)</option>
+                                <option value="1.50">Kaca (n = 1,50)</option>
+                                <option value="2.42">Berlian (n = 2,42)</option>
+                            </select>
+                            <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                                <span>Custom n₁: <strong id="n1CustomLabel">1.00</strong></span>
+                                <input type="range" id="n1Slider" min="1.00" max="2.50" step="0.01" value="1.00" class="w-28">
+                            </div>
+                        </div>
+
+                        <!-- Pilihan Medium 2 -->
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+                            <label class="font-bold text-sm text-slate-700 block">Medium 2 (Tujuan Cahaya)</label>
+                            <select id="med2Select" class="w-full p-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <option value="1.00">Udara (n = 1,00)</option>
+                                <option value="1.33" selected>Air (n = 1,33)</option>
+                                <option value="1.50">Kaca (n = 1,50)</option>
+                                <option value="2.42">Berlian (n = 2,42)</option>
+                            </select>
+                            <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                                <span>Custom n₂: <strong id="n2CustomLabel">1.33</strong></span>
+                                <input type="range" id="n2Slider" min="1.00" max="2.50" step="0.01" value="1.33" class="w-28">
+                            </div>
+                        </div>
+
+                        <!-- Opsi Tampilan & Preset Cepat -->
+                        <div class="flex flex-wrap gap-2">
+                            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-lg cursor-pointer">
+                                <input type="checkbox" id="showProtractor" checked class="accent-sky-600"> Busur Derajat
+                            </label>
+                            <button onclick="setTIRPreset()" class="text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-700 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                ✨ Coba Pemantulan Sempurna
+                            </button>
+                        </div>
+
+                        <!-- Panel Data Real-Time -->
+                        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2 text-xs sm:text-sm shadow-md">
+                            <div class="font-bold text-sky-300 uppercase tracking-wider text-[11px] mb-1">📊 Data Pengukuran Real-Time</div>
+                            <div class="flex justify-between"><span>Sudut Datang (θ₁):</span> <strong id="dataTheta1" class="text-amber-300">40.0°</strong></div>
+                            <div class="flex justify-between"><span>Sudut Pantul (θr):</span> <strong id="dataThetaR" class="text-sky-300">40.0°</strong></div>
+                            <div class="flex justify-between"><span>Sudut Bias (θ₂):</span> <strong id="dataTheta2" class="text-emerald-400">28.9°</strong></div>
+                            <div class="flex justify-between border-t border-slate-700 pt-2"><span>Sudut Kritis (θc):</span> <strong id="dataCrit" class="text-rose-300">Tidak ada</strong></div>
+                            <div class="flex justify-between"><span>Rasio Kecepatan (v₁/v₂):</span> <strong id="dataSpeed" class="text-purple-300">1.33×</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: GAME VIRTUAL ==================== -->
+        <section id="section-game" class="tab-content hidden fade-in space-y-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-ocean-900">🎮 Tantangan Laser Snellius</h2>
+                        <p class="text-sm text-slate-600">Atur sudut tembak laser (Hukum Pemantulan) agar sinar memantul di cermin dan tepat mengenai <strong>Target Bintang ⭐</strong>!</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-amber-100 text-amber-800 px-3.5 py-1.5 rounded-xl text-sm font-bold">
+                            ⭐ Skor: <span id="gameScore">0</span>
+                        </div>
+                        <div class="bg-indigo-100 text-indigo-800 px-3.5 py-1.5 rounded-xl text-sm font-bold">
+                            Level <span id="gameLevel">1</span>/5
+                        </div>
+                        <button onclick="toggleSound()" id="btnSound" class="bg-slate-200 hover:bg-slate-300 text-slate-700 p-2 rounded-xl text-sm font-bold cursor-pointer" title="Suara Efek">
+                            🔊
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Area Canvas Game -->
+                <div class="relative rounded-2xl overflow-hidden border-2 border-indigo-400 shadow-lg bg-slate-950 mx-auto max-w-4xl" style="aspect-ratio: 16/9;">
+                    <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+                    <!-- Pesan Overlay Kemenangan -->
+                    <div id="gameOverlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-4 text-center">
+                        <div id="overlayEmoji" class="text-5xl mb-2">🎉⭐</div>
+                        <h3 id="overlayTitle" class="font-display text-2xl sm:text-3xl font-bold text-amber-300">Tepat Sasaran!</h3>
+                        <p id="overlayDesc" class="text-sm text-slate-200 mt-1 mb-4">Kamu jago banget menerapkan θi = θr!</p>
+                        <button id="overlayBtn" onclick="nextGameLevel()" class="btn-bounce bg-emerald-500 hover:bg-emerald-400 text-white font-bold px-6 py-2.5 rounded-xl shadow-lg cursor-pointer">
+                            Lanjut Level Berikutnya ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kontrol Game di bawah Canvas -->
+                <div class="max-w-4xl mx-auto mt-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <div class="flex-grow w-full space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label for="laserAngleSlider" class="font-bold text-sm text-slate-700">Putar Sudut Laser (θ<sub>datang</sub>):</label>
+                                <span id="laserAngleLabel" class="font-display font-bold text-indigo-600 bg-indigo-50 px-3 py-0.5 rounded-lg text-lg">45°</span>
+                            </div>
+                            <input type="range" id="laserAngleSlider" min="15" max="75" value="45" step="1" class="w-full">
+                        </div>
+                        <div class="flex gap-2 w-full sm:w-auto justify-center">
+                            <button onclick="fireLaser()" class="btn-bounce bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-bold px-6 py-3 rounded-xl shadow-md flex items-center gap-2 cursor-pointer whitespace-nowrap">
+                                <span>🔥</span> <span>Tembak Laser!</span>
+                            </button>
+                            <button onclick="resetGame()" class="btn-bounce bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-3 rounded-xl cursor-pointer">
+                                🔄 Ulang
+                            </button>
+                        </div>
+                    </div>
+                    <p id="gameHint" class="text-xs text-slate-500 mt-3 text-center">
+                        💡 <strong>Petunjuk:</strong> Geser slider sudut laser hingga garis bidik mendekati bintang, lalu tekan <em>Tembak Laser</em>!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: KUIS 20 SOAL ==================== -->
+        <section id="section-kuis" class="tab-content hidden fade-in space-y-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-8 max-w-4xl mx-auto">
+                <!-- Header Kuis -->
+                <div id="quizHeader" class="space-y-4 mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-ocean-900">📝 Kuis Konseptual (20 Soal)</h2>
+                        <div class="flex items-center gap-2">
+                            <span id="quizProgressText" class="text-sm font-bold text-indigo-700 bg-indigo-100 px-3 py-1 rounded-full">Soal 1 dari 20</span>
+                            <span id="quizLiveScore" class="text-sm font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">Benar: 0</span>
+                        </div>
+                    </div>
+                    <!-- Progress bar -->
+                    <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="quizProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-purple-500 transition-all duration-300" style="width: 5%;"></div>
+                    </div>
+                </div>
+
+                <!-- Kontainer Soal -->
+                <div id="quizBody" class="space-y-5">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+                        <p id="questionText" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                            Memuat soal...
+                        </p>
+                    </div>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="optionsContainer" class="grid grid-cols-1 gap-3">
+                        <!-- Diisi oleh JavaScript -->
+                    </div>
+
+                    <!-- Kotak Umpan Balik / Pembahasan -->
+                    <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border text-sm sm:text-base fade-in">
+                        <div id="feedbackTitle" class="font-bold mb-1"></div>
+                        <p id="feedbackText" class="text-slate-700 leading-relaxed"></p>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button id="btnNextQuestion" onclick="nextQuestion()" class="hidden btn-bounce bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold px-6 py-3 rounded-xl shadow-md cursor-pointer">
+                            Soal Selanjutnya ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hasil Akhir Kuis -->
+                <div id="quizResult" class="hidden text-center space-y-5 py-6 fade-in">
+                    <div id="resultBadge" class="text-6xl">🏆</div>
+                    <div>
+                        <div class="text-sm font-bold uppercase tracking-wider text-indigo-600">Skor Akhir Kamu</div>
+                        <div id="finalScoreNum" class="font-display text-6xl font-bold text-slate-800 my-1">100</div>
+                        <div id="finalPredicate" class="inline-block bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-base">
+                            Master Gelombang!
+                        </div>
+                    </div>
+                    <p id="finalSummary" class="text-slate-600 text-sm sm:text-base max-w-md mx-auto"></p>
+
+                    <div class="flex justify-center gap-3 pt-2">
+                        <button onclick="restartQuiz()" class="btn-bounce bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg cursor-pointer">
+                            🔄 Ulangi Kuis
+                        </button>
+                    </div>
+
+                    <!-- Rekap Singkat -->
+                    <div class="mt-6 text-left bg-slate-50 border border-slate-200 rounded-2xl p-4 max-h-64 overflow-y-auto">
+                        <h4 class="font-bold text-sm text-slate-700 mb-3">📋 Rekap Jawaban Kamu:</h4>
+                        <div id="recapList" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-slate-900 text-slate-300 mt-auto border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <div>
+                <div class="font-display font-bold text-white text-base">Media Ajar Gelombang: Hukum Snellius</div>
+                <div class="text-xs text-slate-400">Belajar IPA / Fisika SMP jadi lebih seru, visual, dan interaktif!</div>
+            </div>
+            <div class="text-xs sm:text-sm sm:text-right">
+                <div class="text-white font-semibold">Alpan Ibrahim, S.Si.</div>
+                <div class="text-amber-400 font-medium">MTsN 1 Kota Malang</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Notifikasi Toast (pengganti alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-semibold hidden transition-opacity">
+        Berhasil!
+    </div>
+
+    <!-- ================= JAVASCRIPT INTERAKTIF ================= -->
+    <script>
+        /* ==========================================
+           1. UTILITAS UMUM & NAVIGASI TAB
+        ========================================== */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function switchTab(tabName) {
+            // Sembunyikan semua konten
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            // Nonaktifkan semua tombol tab
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active'));
+
+            // Tampilkan tab terpilih
+            document.getElementById('section-' + tabName).classList.remove('hidden');
+            document.getElementById('tab-' + tabName).classList.add('tab-active');
+
+            // Render ulang canvas saat tab dibuka agar ukurannya pas
+            if (tabName === 'simulasi') {
+                setTimeout(resizeAndDrawSnell, 50);
+            } else if (tabName === 'game') {
+                setTimeout(resizeAndDrawGame, 50);
+            }
+        }
+
+        function downloadOfflineHTML() {
+            try {
+                const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Media_Ajar_Hukum_Snellius_MTsN1_Malang.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('📥 File HTML berhasil diunduh! Siap dipakai offline.');
+            } catch (err) {
+                showToast('💡 Tekan Ctrl + S pada keyboard untuk menyimpan halaman.');
+            }
+        }
+
+        /* ==========================================
+           2. SIMULASI LABORATORIUM VIRTUAL (CANVAS)
+        ========================================== */
+        const snellCanvas = document.getElementById('snellCanvas');
+        const snellCtx = snellCanvas.getContext('2d');
+
+        const angleSlider = document.getElementById('angleSlider');
+        const med1Select = document.getElementById('med1Select');
+        const med2Select = document.getElementById('med2Select');
+        const n1Slider = document.getElementById('n1Slider');
+        const n2Slider = document.getElementById('n2Slider');
+        const showProtractor = document.getElementById('showProtractor');
+
+        function syncSelectToSlider(selectEl, sliderEl, labelId) {
+            sliderEl.value = selectEl.value;
+            document.getElementById(labelId).textContent = parseFloat(selectEl.value).toFixed(2);
+            drawSnellSimulation();
+        }
+
+        med1Select.addEventListener('change', () => syncSelectToSlider(med1Select, n1Slider, 'n1CustomLabel'));
+        med2Select.addEventListener('change', () => syncSelectToSlider(med2Select, n2Slider, 'n2CustomLabel'));
+        n1Slider.addEventListener('input', () => {
+            document.getElementById('n1CustomLabel').textContent = parseFloat(n1Slider.value).toFixed(2);
+            drawSnellSimulation();
+        });
+        n2Slider.addEventListener('input', () => {
+            document.getElementById('n2CustomLabel').textContent = parseFloat(n2Slider.value).toFixed(2);
+            drawSnellSimulation();
+        });
+        angleSlider.addEventListener('input', drawSnellSimulation);
+        showProtractor.addEventListener('change', drawSnellSimulation);
+
+        function setTIRPreset() {
+            n1Slider.value = 1.50;
+            med1Select.value = "1.50";
+            document.getElementById('n1CustomLabel').textContent = "1.50";
+            n2Slider.value = 1.00;
+            med2Select.value = "1.00";
+            document.getElementById('n2CustomLabel').textContent = "1.00";
+            angleSlider.value = 50;
+            drawSnellSimulation();
+            showToast('🔥 Keren! Sudut datang > sudut kritis (41.8°), terjadi Pemantulan Sempurna!');
+        }
+
+        function getMediumColor(n) {
+            if (n <= 1.05) return '#0f172a'; // Udara (gelap netral)
+            if (n <= 1.40) return '#0c4a6e'; // Air (biru laut)
+            if (n <= 1.75) return '#1e3a8a'; // Kaca (biru tua keunguan)
+            return '#4c1d95'; // Berlian (ungu mewah)
+        }
+
+        function getMediumName(n) {
+            if (Math.abs(n - 1.00) < 0.02) return 'Udara';
+            if (Math.abs(n - 1.33) < 0.03) return 'Air';
+            if (Math.abs(n - 1.50) < 0.03) return 'Kaca';
+            if (Math.abs(n - 2.42) < 0.05) return 'Berlian';
+            return 'Custom';
+        }
+
+        function resizeAndDrawSnell() {
+            const rect = snellCanvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            snellCanvas.width = rect.width * dpr;
+            snellCanvas.height = rect.height * dpr;
+            snellCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawSnellSimulation();
+        }
+
+        function drawArrow(ctx, fromX, fromY, toX, toY, color, width = 3.5) {
+            const headlen = 12;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+
+            // Kepala panah di tengah sinar
+            const midX = (fromX + toX) / 2;
+            const midY = (fromY + toY) / 2;
+            ctx.beginPath();
+            ctx.moveTo(midX, midY);
+            ctx.lineTo(midX - headlen * Math.cos(angle - Math.PI / 6), midY - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(midX - headlen * Math.cos(angle + Math.PI / 6), midY - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawSnellSimulation() {
+            const rect = snellCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w === 0 || h === 0) return;
+
+            const cx = w / 2;
+            const cy = h / 2;
+            const rayLen = Math.min(w, h) * 0.45;
+
+            const n1 = parseFloat(n1Slider.value);
+            const n2 = parseFloat(n2Slider.value);
+            const theta1Deg = parseFloat(angleSlider.value);
+            const theta1Rad = theta1Deg * Math.PI / 180;
+
+            document.getElementById('angleVal').textContent = theta1Deg + '°';
+
+            // Bersihkan canvas
+            snellCtx.clearRect(0, 0, w, h);
+
+            // Gambar Medium 1 (Atas) & Medium 2 (Bawah)
+            snellCtx.fillStyle = getMediumColor(n1);
+            snellCtx.fillRect(0, 0, w, cy);
+            snellCtx.fillStyle = getMediumColor(n2);
+            snellCtx.fillRect(0, cy, w, h - cy);
+
+            // Batas antar medium
+            snellCtx.strokeStyle = '#38bdf8';
+            snellCtx.lineWidth = 2;
+            snellCtx.beginPath();
+            snellCtx.moveTo(0, cy);
+            snellCtx.lineTo(w, cy);
+            snellCtx.stroke();
+
+            // Label Medium
+            snellCtx.fillStyle = 'rgba(255,255,255,0.85)';
+            snellCtx.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+            snellCtx.fillText(`Medium 1: ${getMediumName(n1)} (n₁ = ${n1.toFixed(2)})`, 14, 24);
+            snellCtx.fillText(`Medium 2: ${getMediumName(n2)} (n₂ = ${n2.toFixed(2)})`, 14, h - 14);
+
+            // Busur Derajat (Protractor)
+            if (showProtractor.checked) {
+                const r = Math.min(w, h) * 0.34;
+                snellCtx.save();
+                snellCtx.strokeStyle = 'rgba(255,255,255,0.28)';
+                snellCtx.lineWidth = 1.5;
+                snellCtx.beginPath();
+                snellCtx.arc(cx, cy, r, 0, Math.PI * 2);
+                snellCtx.stroke();
+
+                for (let deg = 0; deg < 360; deg += 15) {
+                    const rad = deg * Math.PI / 180;
+                    const inner = deg % 45 === 0 ? r - 10 : r - 5;
+                    snellCtx.beginPath();
+                    snellCtx.moveTo(cx + Math.cos(rad) * inner, cy + Math.sin(rad) * inner);
+                    snellCtx.lineTo(cx + Math.cos(rad) * r, cy + Math.sin(rad) * r);
+                    snellCtx.stroke();
+                }
+                snellCtx.restore();
+            }
+
+            // Garis Normal
+            snellCtx.save();
+            snellCtx.setLineDash([6, 6]);
+            snellCtx.strokeStyle = 'rgba(226, 232, 240, 0.7)';
+            snellCtx.lineWidth = 2;
+            snellCtx.beginPath();
+            snellCtx.moveTo(cx, 10);
+            snellCtx.lineTo(cx, h - 10);
+            snellCtx.stroke();
+            snellCtx.restore();
+
+            // 1. Sinar Datang
+            const ix = cx - rayLen * Math.sin(theta1Rad);
+            const iy = cy - rayLen * Math.cos(theta1Rad);
+            drawArrow(snellCtx, ix, iy, cx, cy, '#fbbf24', 4);
+
+            // 2. Sinar Pantul
+            const rx = cx + rayLen * Math.sin(theta1Rad);
+            const ry = cy - rayLen * Math.cos(theta1Rad);
+
+            // Hitung Hukum Snellius: n1 sin(theta1) = n2 sin(theta2)
+            const sinTheta2 = (n1 / n2) * Math.sin(theta1Rad);
+            const isTIR = sinTheta2 > 1;
+
+            // Update panel data
+            document.getElementById('dataTheta1').textContent = theta1Deg.toFixed(1) + '°';
+            document.getElementById('dataThetaR').textContent = theta1Deg.toFixed(1) + '°';
+            document.getElementById('dataSpeed').textContent = (n2 / n1).toFixed(2) + '×';
+
+            if (n1 > n2) {
+                const critDeg = Math.asin(n2 / n1) * 180 / Math.PI;
+                document.getElementById('dataCrit').textContent = critDeg.toFixed(1) + '°';
+            } else {
+                document.getElementById('dataCrit').textContent = 'Tidak ada';
+            }
+
+            const tirBadge = document.getElementById('tirBadge');
+            if (isTIR) {
+                // Pemantulan sempurna -> sinar pantul terang benderang!
+                drawArrow(snellCtx, cx, cy, rx, ry, '#fb7185', 5);
+                tirBadge.classList.remove('hidden');
+                document.getElementById('dataTheta2').textContent = 'TIR (Dipantulkan!)';
+                document.getElementById('dataTheta2').className = 'text-rose-400';
+
+                // Efek label di canvas
+                snellCtx.fillStyle = '#fb7185';
+                snellCtx.font = 'bold 14px "Fredoka", sans-serif';
+                snellCtx.textAlign = 'center';
+                snellCtx.fillText('🔥 PEMANTULAN SEMPURNA!', cx, cy + 35);
+                snellCtx.textAlign = 'left';
+            } else {
+                // Sinar pantul normal (agak lembut)
+                drawArrow(snellCtx, cx, cy, rx, ry, 'rgba(56, 189, 248, 0.75)', 2.5);
+                // Sinar bias
+                const theta2Rad = Math.asin(sinTheta2);
+                const theta2Deg = theta2Rad * 180 / Math.PI;
+                const tx = cx + rayLen * Math.sin(theta2Rad);
+                const ty = cy + rayLen * Math.cos(theta2Rad);
+                drawArrow(snellCtx, cx, cy, tx, ty, '#4ade80', 4);
+
+                tirBadge.classList.add('hidden');
+                document.getElementById('dataTheta2').textContent = theta2Deg.toFixed(1) + '°';
+                document.getElementById('dataTheta2').className = 'text-emerald-400';
+            }
+        }
+
+        /* ==========================================
+           3. GAME VIRTUAL: TANTANGAN LASER SNELLIUS
+        ========================================== */
+        const gameCanvas = document.getElementById('gameCanvas');
+        const gameCtx = gameCanvas.getContext('2d');
+        const laserAngleSlider = document.getElementById('laserAngleSlider');
+
+        let soundEnabled = true;
+        let gameLevel = 1;
+        let gameScore = 0;
+        let isFired = false;
+
+        // Definisi 5 level (sudut target dalam derajat, toleransi)
+        const gameLevels = [
+            { targetAngle: 45, tol: 4, desc: "Pemanasan: Cermin datar standar. Cari sudut pantul 45°!" },
+            { targetAngle: 30, tol: 4, desc: "Target lebih dekat ke garis normal (sudut kecil)." },
+            { targetAngle: 60, tol: 4, desc: "Tembakan jarak jauh! Besarkan sudut datangmu." },
+            { targetAngle: 25, tol: 3, desc: "Tantangan presisi: Bidik sudut tajam 25°!" },
+            { targetAngle: 55, tol: 3, desc: "Level Bos: Tepat mengenai sensor bintang!" }
+        ];
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btnSound').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function playTone(freq, duration, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function launchConfetti() {
+            const colors = ['#fbbf24', '#38bdf8', '#4ade80', '#f472b6', '#a78bfa'];
+            for (let i = 0; i < 35; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 3000);
+            }
+        }
+
+        laserAngleSlider.addEventListener('input', () => {
+            isFired = false;
+            document.getElementById('laserAngleLabel').textContent = laserAngleSlider.value + '°';
+            drawGame();
+        });
+
+        function resizeAndDrawGame() {
+            const rect = gameCanvas.parentElement.getBoundingClientRect();
+            if (rect.width === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            gameCanvas.width = rect.width * dpr;
+            gameCanvas.height = rect.height * dpr;
+            gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawGame();
+        }
+
+        function drawGame() {
+            const rect = gameCanvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+            if (w === 0 || h === 0) return;
+
+            const mirrorY = h - 42;
+            const cx = w / 2;
+            const rayLen = Math.min(w, h) * 0.65;
+
+            const lvl = gameLevels[gameLevel - 1];
+            const targetRad = lvl.targetAngle * Math.PI / 180;
+            const targetX = cx + (rayLen * 0.72) * Math.sin(targetRad);
+            const targetY = mirrorY - (rayLen * 0.72) * Math.cos(targetRad);
+
+            const angleDeg = parseFloat(laserAngleSlider.value);
+            const angleRad = angleDeg * Math.PI / 180;
+
+            // Background grid sains
+            gameCtx.fillStyle = '#090f24';
+            gameCtx.fillRect(0, 0, w, h);
+
+            gameCtx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+            gameCtx.lineWidth = 1;
+            for (let x = 0; x < w; x += 30) {
+                gameCtx.beginPath(); gameCtx.moveTo(x, 0); gameCtx.lineTo(x, h); gameCtx.stroke();
+            }
+            for (let y = 0; y < h; y += 30) {
+                gameCtx.beginPath(); gameCtx.moveTo(0, y); gameCtx.lineTo(w, y); gameCtx.stroke();
+            }
+
+            // Cermin datar
+            gameCtx.fillStyle = '#334155';
+            gameCtx.fillRect(w * 0.1, mirrorY, w * 0.8, 12);
+            gameCtx.strokeStyle = '#93c5fd';
+            gameCtx.lineWidth = 3;
+            gameCtx.beginPath();
+            gameCtx.moveTo(w * 0.1, mirrorY);
+            gameCtx.lineTo(w * 0.9, mirrorY);
+            gameCtx.stroke();
+
+            // Garis normal
+            gameCtx.save();
+            gameCtx.setLineDash([5, 5]);
+            gameCtx.strokeStyle = 'rgba(255,255,255,0.4)';
+            gameCtx.lineWidth = 1.5;
+            gameCtx.beginPath();
+            gameCtx.moveTo(cx, 20);
+            gameCtx.lineTo(cx, mirrorY);
+            gameCtx.stroke();
+            gameCtx.restore();
+
+            // Target Bintang
+            gameCtx.font = '32px sans-serif';
+            gameCtx.textAlign = 'center';
+            gameCtx.textBaseline = 'middle';
+            gameCtx.fillText('⭐', targetX, targetY);
+
+            // Posisi Pemancar Laser
+            const distLaser = rayLen * 0.72;
+            const lx = cx - distLaser * Math.sin(angleRad);
+            const ly = mirrorY - distLaser * Math.cos(angleRad);
+
+            // Garis bidik tipis (sebelum ditembak)
+            if (!isFired) {
+                gameCtx.save();
+                gameCtx.setLineDash([4, 6]);
+                gameCtx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+                gameCtx.lineWidth = 2;
+                gameCtx.beginPath();
+                gameCtx.moveTo(lx, ly);
+                gameCtx.lineTo(cx, mirrorY);
+                gameCtx.stroke();
+                gameCtx.restore();
+            } else {
+                // Tembakan Laser penuh!
+                const rx = cx + distLaser * Math.sin(angleRad);
+                const ry = mirrorY - distLaser * Math.cos(angleRad);
+
+                gameCtx.save();
+                gameCtx.shadowColor = '#f43f5e';
+                gameCtx.shadowBlur = 15;
+                gameCtx.strokeStyle = '#fb7185';
+                gameCtx.lineWidth = 4;
+                gameCtx.beginPath();
+                gameCtx.moveTo(lx, ly);
+                gameCtx.lineTo(cx, mirrorY);
+                gameCtx.lineTo(rx, ry);
+                gameCtx.stroke();
+                gameCtx.restore();
+            }
+
+            // Ikon Pemancar Laser
+            gameCtx.fillStyle = '#f59e0b';
+            gameCtx.beginPath();
+            gameCtx.arc(lx, ly, 12, 0, Math.PI * 2);
+            gameCtx.fill();
+            gameCtx.fillStyle = '#ffffff';
+            gameCtx.font = 'bold 12px sans-serif';
+            gameCtx.fillText('🔦', lx, ly + 1);
+        }
+
+        function fireLaser() {
+            isFired = true;
+            drawGame();
+            const lvl = gameLevels[gameLevel - 1];
+            const angle = parseFloat(laserAngleSlider.value);
+            const diff = Math.abs(angle - lvl.targetAngle);
+
+            if (diff <= lvl.tol) {
+                playTone(587.33, 0.15);
+                setTimeout(() => playTone(880, 0.3), 120);
+                gameScore += 20;
+                document.getElementById('gameScore').textContent = gameScore;
+                launchConfetti();
+
+                const overlay = document.getElementById('gameOverlay');
+                overlay.classList.remove('hidden');
+                if (gameLevel >= 5) {
+                    document.getElementById('overlayEmoji').textContent = '🏆🎉';
+                    document.getElementById('overlayTitle').textContent = 'Misi Selesai! Kamu Hebat!';
+                    document.getElementById('overlayDesc').textContent = `Semua 5 level berhasil ditaklukkan! Total skor: ${gameScore}`;
+                    document.getElementById('overlayBtn').textContent = 'Main Lagi 🔄';
+                } else {
+                    document.getElementById('overlayEmoji').textContent = '🎯⭐';
+                    document.getElementById('overlayTitle').textContent = 'Tepat Sasaran!';
+                    document.getElementById('overlayDesc').textContent = `Sudut ${angle}° memantul sempurna ke bintang!`;
+                    document.getElementById('overlayBtn').textContent = 'Lanjut Level Berikutnya ➡️';
+                }
+            } else {
+                playTone(220, 0.25, 'sawtooth');
+                const hint = angle < lvl.targetAngle ? 'Coba perbesar sudut datangmu!' : 'Coba perkecil sudut datangmu!';
+                document.getElementById('gameHint').innerHTML = `❌ Belum kena nih! <strong>${hint}</strong>`;
+            }
+        }
+
+        function nextGameLevel() {
+            document.getElementById('gameOverlay').classList.add('hidden');
+            if (gameLevel >= 5) {
+                resetGame();
+            } else {
+                gameLevel++;
+                document.getElementById('gameLevel').textContent = gameLevel;
+                isFired = false;
+                document.getElementById('gameHint').innerHTML = `💡 <strong>Level ${gameLevel}:</strong> ${gameLevels[gameLevel - 1].desc}`;
+                drawGame();
+            }
+        }
+
+        function resetGame() {
+            gameLevel = 1;
+            gameScore = 0;
+            isFired = false;
+            document.getElementById('gameLevel').textContent = 1;
+            document.getElementById('gameScore').textContent = 0;
+            document.getElementById('gameOverlay').classList.add('hidden');
+            laserAngleSlider.value = 45;
+            document.getElementById('laserAngleLabel').textContent = '45°';
+            document.getElementById('gameHint').innerHTML = `💡 <strong>Level 1:</strong> ${gameLevels[0].desc}`;
+            drawGame();
+        }
+
+        /* ==========================================
+           4. KUIS KONSEPTUAL (20 SOAL LENGKAP)
+        ========================================== */
+        const quizData = [
+            {
+                q: "1. Cahaya termasuk gelombang elektromagnetik karena...",
+                opts: ["Hanya bisa merambat di udara", "Tidak memerlukan medium untuk merambat", "Bisa didengar oleh telinga manusia", "Berjalan paling lambat di ruang hampa"],
+                ans: 1,
+                exp: "Gelombang elektromagnetik tidak butuh medium/perantara, sehingga cahaya Matahari bisa sampai ke Bumi melewati ruang hampa."
+            },
+            {
+                q: "2. Berapa kecepatan cahaya saat merambat di ruang hampa?",
+                opts: ["340 m/s", "3.000 km/s", "300.000 km/s", "30.000 km/jam"],
+                ans: 2,
+                exp: "Kecepatan cahaya di ruang hampa (c) adalah sekitar 300.000 km/detik atau 3 × 10⁸ m/s!"
+            },
+            {
+                q: "3. Menurut Hukum Pemantulan (Snellius), besar sudut datang (θi) selalu...",
+                opts: ["Lebih besar dari sudut pantul", "Lebih kecil dari sudut pantul", "Sama dengan sudut pantul (θr)", "Dua kali lipat sudut pantul"],
+                ans: 2,
+                exp: "Hukum Pemantulan menyatakan sudut datang sama dengan sudut pantul (θi = θr)."
+            },
+            {
+                q: "4. Sudut datang dan sudut pantul selalu diukur terhadap...",
+                opts: ["Permukaan cermin", "Garis normal", "Arah angin", "Posisi pengamat"],
+                ans: 1,
+                exp: "Penting diingat! Semua sudut pada Hukum Snellius selalu diukur dari Garis Normal (garis khayal tegak lurus permukaan)."
+            },
+            {
+                q: "5. Jika seberkas cahaya datang membentuk sudut 35° terhadap garis normal cermin datar, maka sudut pantulnya adalah...",
+                opts: ["35°", "55°", "70°", "90°"],
+                ans: 0,
+                exp: "Karena θi = θr, maka sudut pantulnya juga tepat 35°!"
+            },
+            {
+                q: "6. Jika seberkas sinar datang membentuk sudut 30° terhadap permukaan cermin datar, berapakah besar sudut pantulnya?",
+                opts: ["30°", "60°", "90°", "120°"],
+                ans: 1,
+                exp: "Hati-hati jebakan! Sudut terhadap cermin = 30°, jadi sudut datang terhadap garis normal = 90° - 30° = 60°. Maka sudut pantulnya 60°."
+            },
+            {
+                q: "7. Peristiwa berbeloknya arah rambat cahaya saat melewati dua medium yang berbeda kerapatan optiknya disebut...",
+                opts: ["Pemantulan (Refleksi)", "Pembiasan (Refraksi)", "Dispersi", "Difraksi"],
+                ans: 1,
+                exp: "Pembiasan atau refraksi terjadi karena kecepatan cahaya berubah saat pindah dari satu medium ke medium lain."
+            },
+            {
+                q: "8. Mengapa cahaya dapat dibiaskan saat berpindah dari udara ke air?",
+                opts: ["Warna cahaya berubah", "Kecepatan cahaya berubah", "Cahaya diserap seluruhnya", "Garis normal menghilang"],
+                ans: 1,
+                exp: "Karena air lebih rapat dari udara, kecepatan cahaya melambat saat masuk ke air sehingga arahnya berbelok."
+            },
+            {
+                q: "9. Ingat trik 'Re-Ra-De'! Cahaya merambat dari udara (renggang) ke air (rapat), maka sinar akan dibiaskan...",
+                opts: ["Mendekati garis normal", "Menjauhi garis normal", "Lurus tanpa berbelok", "Kembali ke udara seluruhnya"],
+                ans: 0,
+                exp: "Dari Renggang ke Rapat, sinar dibiaskan MenDekati garis normal (sudut bias lebih kecil dari sudut datang)."
+            },
+            {
+                q: "10. Cahaya merambat dari kaca (rapat) menuju udara (renggang), maka sinar bias akan...",
+                opts: ["Mendekati garis normal", "Menjauhi garis normal", "Berhenti di batas medium", "Berubah menjadi suara"],
+                ans: 1,
+                exp: "Trik 'Ra-Re-Jau': Dari Rapat ke Renggang, sinar dibiaskan menJauhi garis normal."
+            },
+            {
+                q: "11. Pensil yang dicelupkan sebagian ke dalam gelas berisi air terlihat seperti patah. Fenomena ini disebabkan oleh...",
+                opts: ["Pemantulan cahaya", "Pembiasan cahaya", "Penguapan air", "Gaya gravitasi"],
+                ans: 1,
+                exp: "Cahaya dari bagian pensil di dalam air dibiaskan saat keluar ke udara menuju mata kita, sehingga tampak bergeser/patah."
+            },
+            {
+                q: "12. Rumus matematis Hukum Pembiasan Snellius adalah...",
+                opts: ["θi = θr", "n₁ · sin θ₁ = n₂ · sin θ₂", "F = m · a", "v = s / t"],
+                ans: 1,
+                exp: "Hukum Snellius untuk pembiasan dirumuskan sebagai n₁ · sin θ₁ = n₂ · sin θ₂."
+            },
+            {
+                q: "13. Dasar kolam renang yang airnya jernih akan terlihat lebih ... dari kedalaman aslinya.",
+                opts: ["Dalam", "Dangkal", "Sama persis", "Gelap"],
+                ans: 1,
+                exp: "Akibat pembiasan cahaya dari air ke udara, dasar kolam tampak lebih dekat ke permukaan (lebih dangkal)."
+            },
+            {
+                q: "14. Berikut ini daftar indeks bias: Udara (1,00), Air (1,33), Kaca (1,50), Berlian (2,42). Di medium manakah cahaya merambat PALING LAMBAT?",
+                opts: ["Udara", "Air", "Kaca", "Berlian"],
+                ans: 3,
+                exp: "Sesuai rumus n = c/v, makin besar indeks bias (n), makin lambat kecepatan cahaya di medium tersebut. Berlian (n=2,42) paling lambat!"
+            },
+            {
+                q: "15. Jika sinar datang tegak lurus terhadap batas permukaan antara udara dan air (θ₁ = 0°), apa yang terjadi?",
+                opts: ["Sinar dibelokkan 45°", "Sinar diteruskan lurus tanpa berbelok", "Terjadi pelangi", "Cahaya hilang"],
+                ans: 1,
+                exp: "Karena θ₁ = 0°, maka sin(0°) = 0, sehingga θ₂ juga = 0° (cahaya merambat lurus tanpa pembelokan arah)."
+            },
+            {
+                q: "16. Syarat utama agar dapat terjadi Pemantulan Sempurna (Total Internal Reflection) adalah...",
+                opts: ["Cahaya dari medium renggang ke rapat", "Cahaya dari medium rapat ke renggang dengan sudut datang > sudut kritis", "Sudut datang harus 0°", "Menggunakan cermin datar saja"],
+                ans: 1,
+                exp: "Pemantulan sempurna terjadi jika cahaya dari medium rapat ke renggang dan sudut datangnya melebihi sudut kritis (θc)."
+            },
+            {
+                q: "17. Teknologi komunikasi modern yang memanfaatkan prinsip pemantulan sempurna untuk mengirim data internet super cepat adalah...",
+                opts: ["Kabel tembaga", "Kabel serat optik (Fiber Optic)", "Antena televisi jadul", "Radio AM"],
+                ans: 1,
+                exp: "Kabel serat optik memantulkan pulsa cahaya secara sempurna di dalam intinya sehingga data bisa melesat sangat cepat."
+            },
+            {
+                q: "18. Fatamorgana yang sering terlihat seperti genangan air di jalan aspal yang panas merupakan contoh fenomena...",
+                opts: ["Pemantulan sempurna & pembiasan atmosfer", "Hujan lokal", "Penguapan air aspal", "Bayangan awan"],
+                ans: 0,
+                exp: "Perbedaan suhu udara di atas aspal panas menciptakan lapisan udara berbeda kerapatan yang membelokkan dan memantulkan cahaya langit."
+            },
+            {
+                q: "19. Kilauan cahaya yang sangat mewah dan memukau pada batu berlian disebabkan oleh...",
+                opts: ["Warna asli berlian yang putih", "Indeks bias berlian sangat besar sehingga mudah terjadi pemantulan sempurna", "Berlian menghasilkan listrik", "Berlian menyerap semua cahaya"],
+                ans: 1,
+                exp: "Karena n = 2,42, sudut kritis berlian sangat kecil (~24°), membuat cahaya terperangkap dan memantul berkali-kali di dalamnya!"
+            },
+            {
+                q: "20. Jika kecepatan cahaya di ruang hampa c = 300.000 km/s dan indeks bias kaca n = 1,5, berapakah kecepatan cahaya di dalam kaca?",
+                opts: ["100.000 km/s", "200.000 km/s", "300.000 km/s", "450.000 km/s"],
+                ans: 1,
+                exp: "Gunakan n = c / v → v = c / n = 300.000 / 1,5 = 200.000 km/s. Mantap!"
+            }
+        ];
+
+        let currentQ = 0;
+        let correctCount = 0;
+        let userAnswers = [];
+
+        function loadQuestion() {
+            const q = quizData[currentQ];
+            document.getElementById('quizProgressText').textContent = `Soal ${currentQ + 1} dari ${quizData.length}`;
+            document.getElementById('quizProgressBar').style.width = `${((currentQ + 1) / quizData.length) * 100}%`;
+            document.getElementById('questionText').textContent = q.q;
+
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.opts.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 font-medium text-slate-700 transition flex items-center gap-3 cursor-pointer";
+                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-bold flex items-center justify-center flex-shrink-0">${letters[idx]}</span> <span>${opt}</span>`;
+                btn.onclick = () => selectAnswer(idx, btn);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('feedbackBox').classList.add('hidden');
+            document.getElementById('btnNextQuestion').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIdx, btnClicked) {
+            const q = quizData[currentQ];
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = selectedIdx === q.ans;
+            userAnswers.push({ num: currentQ + 1, correct: isCorrect });
+
+            const feedbackBox = document.getElementById('feedbackBox');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const feedbackText = document.getElementById('feedbackText');
+
+            if (isCorrect) {
+                correctCount++;
+                document.getElementById('quizLiveScore').textContent = `Benar: ${correctCount}`;
+                btnClicked.classList.add('border-emerald-500', 'bg-emerald-50');
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 border border-emerald-300 bg-emerald-50 text-emerald-900 fade-in";
+                feedbackTitle.textContent = "✅ Keren! Jawabanmu Benar!";
+                playTone(659.25, 0.15);
+            } else {
+                btnClicked.classList.add('border-rose-500', 'bg-rose-50');
+                buttons[q.ans].classList.add('border-emerald-500', 'bg-emerald-50');
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 border border-rose-300 bg-rose-50 text-rose-900 fade-in";
+                feedbackTitle.textContent = "❌ Ups, Kurang Tepat!";
+                playTone(220, 0.2, 'sawtooth');
+            }
+
+            feedbackText.textContent = q.exp;
+            feedbackBox.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('btnNextQuestion');
+            nextBtn.textContent = currentQ === quizData.length - 1 ? "Lihat Nilai Akhir 🏆" : "Soal Selanjutnya ➡️";
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQ < quizData.length - 1) {
+                currentQ++;
+                loadQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quizBody').classList.add('hidden');
+            document.getElementById('quizHeader').classList.add('hidden');
+            document.getElementById('quizResult').classList.remove('hidden');
+
+            const finalScore = Math.round((correctCount / quizData.length) * 100);
+            document.getElementById('finalScoreNum').textContent = finalScore;
+            document.getElementById('finalSummary').textContent = `Kamu berhasil menjawab benar ${correctCount} dari ${quizData.length} soal.`;
+
+            const predEl = document.getElementById('finalPredicate');
+            const badgeEl = document.getElementById('resultBadge');
+            if (finalScore >= 90) {
+                badgeEl.textContent = "🏆👑";
+                predEl.textContent = "Master Gelombang!";
+                launchConfetti();
+            } else if (finalScore >= 75) {
+                badgeEl.textContent = "🌟🚀";
+                predEl.textContent = "Pejuang Sains Hebat!";
+            } else {
+                badgeEl.textContent = "💪📚";
+                predEl.textContent = "Semangat Belajar, Yuk Coba Lagi!";
+            }
+
+            const recapList = document.getElementById('recapList');
+            recapList.innerHTML = '';
+            userAnswers.forEach(item => {
+                const div = document.createElement('div');
+                div.className = item.correct
+                    ? "bg-emerald-100 text-emerald-800 px-2.5 py-1.5 rounded-lg font-bold text-center"
+                    : "bg-rose-100 text-rose-800 px-2.5 py-1.5 rounded-lg font-bold text-center";
+                div.textContent = `No ${item.num}: ${item.correct ? '✅' : '❌'}`;
+                recapList.appendChild(div);
+            });
+        }
+
+        function restartQuiz() {
+            currentQ = 0;
+            correctCount = 0;
+            userAnswers = [];
+            document.getElementById('quizLiveScore').textContent = 'Benar: 0';
+            document.getElementById('quizResult').classList.add('hidden');
+            document.getElementById('quizBody').classList.remove('hidden');
+            document.getElementById('quizHeader').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        /* ==========================================
+           5. INISIALISASI SAAT HALAMAN DIMUAT
+        ========================================== */
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('section-simulasi').classList.contains('hidden')) {
+                resizeAndDrawSnell();
+            }
+            if (!document.getElementById('section-game').classList.contains('hidden')) {
+                resizeAndDrawGame();
+            }
+        });
+
+        window.onload = function() {
+            loadQuestion();
+            resizeAndDrawSnell();
+            resizeAndDrawGame();
+        };
+    </script>
+</body>
+</html>
